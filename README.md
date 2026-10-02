@@ -1,78 +1,70 @@
-# 📺 SmartTV-StreamController
+# SmartTV-StreamController
 
-An open-source, modular Python library and CLI utility designed to control Smart TVs, Google TV devices, and Android TV Boxes over local Wi-Fi networks using Chromecast and local HTTP streaming protocols.
+A Python library and CLI utility for controlling compatible Smart TV, Google TV, and Android TV devices over a local network.
 
-## 🚀 Features
+## Overview
 
-* **Remote Media Casting:** Play direct public stream URLs (MP4/MP3) on target TV screens.
-* **Local File Streaming:** Dynamically hosts a background HTTP server on local PC to stream video and audio files from disk to TV.
-* **Volume Control:** Adjust TV hardware volume programmatically.
-* **Graceful Disconnection:** Stops playback sessions, quits receiver apps, and safely releases local network sockets.
-* **Flexible Architecture:** Import as a reusable Python module or interact directly via the built-in CLI.
+SmartTV-StreamController provides a simple Python interface for casting media, streaming local files, controlling receiver volume, and managing playback sessions.
 
----
+## Requirements
 
-## 📦 Requirements & Installation
+- Python 3.8 or newer
+- A compatible Chromecast / Google TV / Android TV receiver
+- Host and receiver on the same local network
+- `pychromecast`
 
-### Prerequisites
-* Python 3.8+
-* Target TV and Host PC connected to the same local subnet.
+## Installation
 
-### Installation
+```bash
+git clone https://github.com/Hakitoxx/SmartTV-StreamController.git
+cd SmartTV-StreamController
+python -m pip install -r requirements.txt
+```
 
-1. **Clone the repository:**
-   ```bash
-   git clone [https://github.com/YOUR_USERNAME/SmartTV-StreamController.git](https://github.com/YOUR_USERNAME/SmartTV-StreamController.git)
-   cd SmartTV-StreamController
-   ```
+## Usage
 
-2. **Install dependencies:**
-   ```bash
-   pip install -r requirements.txt
-   ```
-
----
-
-## 💻 Quick Start
-
-### 1. Interactive CLI Mode
-
-Run the controller script directly to open the interactive terminal manager:
-
+### CLI
 ```bash
 python smart_tv_controller.py
 ```
 
-### 2. Python Import Usage
-
-Integrate `SmartTVController` into your existing automation scripts or projects:
-
+### Python API
 ```python
 from smart_tv_controller import SmartTVController
 
-# Initialize controller with target device IP
 tv = SmartTVController(chromecast_ip="192.168.0.23")
 
 if tv.connect():
-    # Adjust volume level to 30%
     tv.set_volume(0.3)
-
-    # Stream a local video file from local disk
     tv.stream_local_file(r"C:\Media\sample_video.mp4")
-
-    # Stop playback and release session
     tv.stop_and_disconnect()
 ```
 
----
+Replace the example IP address and file path with values for your own network and media file.
 
-## 🛠️ How It Works
+## Architecture
 
-* **Control Pipeline:** Uses `pychromecast` to handle network discovery, session initiation, receiver app lifecycle, and volume commands.
-* **Media Delivery Pipeline:** Spawns a multi-threaded Python `http.server` bound to the local IP interface, converting local disk files into accessible media streams over local LAN.
+```text
+Python application
+       |
+       v
+SmartTVController
+       |
+       +---- PyChromecast ----> Compatible receiver
+       |
+       +---- Local HTTP server -> Media file
+```
 
----
+`PyChromecast` handles receiver communication and playback control. Local files are served through a temporary HTTP server so the receiver can access selected media over the LAN.
 
-## 📜 License
+## Security & Network Notes
 
-Distributed under the **MIT License**. See `LICENSE` for more information.
+When local-file streaming is enabled, the temporary HTTP server makes the selected media reachable by devices that can access the host on the local network. Use the application only on networks you trust and avoid sharing sensitive files.
+
+## Compatibility
+
+Receiver capabilities vary by device model, firmware, installed applications, and supported media formats. A successful connection does not guarantee that every media URL or file format will play correctly.
+
+## License
+
+MIT License. See [LICENSE](LICENSE) for the full license text.
